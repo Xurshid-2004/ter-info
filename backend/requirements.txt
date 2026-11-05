@@ -1,0 +1,8 @@
+Django>=6.0
+djangorestframework>=3.16
+django-cors-headers>=4.6
+Pillow>=11
+# Statik fayllar (admin) uchun — alohida veb-server sozlamasdan ishlaydi
+whitenoise>=6.8
+# Serverda ishga tushirish uchun (Linux): gunicorn config.wsgi -b 0.0.0.0:8000
+gunicorn>=23; sys_platform != "win32"

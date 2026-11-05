@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#005bac" />
+
+    <!--
+      Hero rasmi — LCP elementi. SPA'da rasm React render qilgandan keyin paydo
+      bo'ladi, shu sababli brauzer uni oldindan topsin deb preload qilinadi.
+      `type` berilgani uchun AVIF'ni qo'llab-quvvatlamaydigan brauzer bu faylni
+      yuklamaydi — ular `<picture>` orqali WebP/JPEG oladi.
+    -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      href="/media/hero-train-1024.avif"
+      imagesrcset="/media/hero-train-640.avif 640w, /media/hero-train-1024.avif 1024w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    />
+    <meta
+      name="description"
+      content="O'zbekiston Temir Yo'llari — temir yo'l infratuzilmasi, tarkibiy tuzilmalar va ochiq ma'lumotlar yagona platformasi."
+    />
+    <meta name="keywords" content="O'zbekiston Temir Yo'llari, temir yo'l, railway, ochiq ma'lumotlar, tarkibiy tuzilmalar" />
+    <meta name="author" content="O'zbekiston Temir Yo'llari" />
+    <meta property="og:title" content="O'zbekiston Temir Yo'llari" />
+    <meta
+      property="og:description"
+      content="Temir yo'l infratuzilmasi, tarkibiy tuzilmalar va ochiq ma'lumotlar yagona platformasi."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="uz_UZ" />
+    <meta property="og:site_name" content="O'zbekiston Temir Yo'llari" />
+    <!-- Telegram/Facebook mutlaq manzil talab qiladi — domen ma'lum bo'lgach to'liq URL yozilsin -->
+    <meta property="og:image" content="/media/hero-train-1024.jpg" />
+    <meta property="og:image:width" content="1024" />
+    <meta property="og:image:height" content="682" />
+    <meta property="og:image:alt" content="O'zbekiston temir yo'llari — yonilg'i tsisternalari tarkibi" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>O'zbekiston Temir Yo'llari — Rasmiy veb-sayt</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

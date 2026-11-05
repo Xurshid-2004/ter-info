@@ -1,0 +1,580 @@
+/* Inter shrifti index.html'da `<link rel="preconnect">` bilan yuklanadi —
+   CSS `@import` uni asosiy stil faylidan keyin navbatga qo'yib, renderni kechiktirardi. */
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ *
+ * Design tokens
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Brand — UTY ko'k rangi (#005BAC) atrofida qurilgan to'liq shkala */
+  --color-primary-50: #eef6ff;
+  --color-primary-100: #d9ebff;
+  --color-primary-200: #b9dbff;
+  --color-primary-300: #86c3ff;
+  --color-primary-400: #4ba2f7;
+  --color-primary-500: #1f80e0;
+  --color-primary-600: #005bac;
+  --color-primary-700: #004a8c;
+  --color-primary-800: #013c70;
+  --color-primary-900: #06305a;
+  --color-primary-950: #041e3b;
+
+  --color-primary: #005bac;
+  --color-primary-dark: #004a8c;
+  --color-primary-light: #1f80e0;
+
+  /* Accent — rasmiy oltin/sariq */
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fff4c6;
+  --color-accent-200: #ffe888;
+  --color-accent-300: #ffdb4a;
+  --color-accent-400: #ffd400;
+  --color-accent-500: #e6bf00;
+  --color-accent-600: #c29900;
+  --color-accent-700: #9a7300;
+
+  --color-accent: #ffd400;
+  --color-accent-dark: #e6bf00;
+  --color-accent-light: #ffe033;
+
+  /* Neytral sirtlar */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fb;
+  --color-surface-sunken: #eef2f7;
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-hairline: #e2e8f0;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 10px 40px -12px rgb(15 23 42 / 0.12);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 16px -8px rgb(15 23 42 / 0.10);
+  --shadow-lifted: 0 12px 32px -12px rgb(0 91 172 / 0.28), 0 2px 6px rgb(15 23 42 / 0.06);
+  --shadow-ring: 0 0 0 1px rgb(15 23 42 / 0.05);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------------ *
+ * Base
+ * ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /*
+      `--header-h` ni Navbar o'zi o'lchab yozadi (ResizeObserver bilan), chunki
+      header balandligi skrollda va breakpoint'larda o'zgaradi. Qo'lda yozilgan
+      qiymat esa har o'zgarishda eskirib, bo'lim sarlavhasi navbar ostida
+      qolib ketishiga olib kelardi. Fallback — JS ishlamagan holat uchun.
+    */
+    scroll-padding-top: calc(var(--header-h, 6.5rem) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-surface-muted);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /*
+      Gorizontal skrollga qarshi himoya. `clip` tanlandi, `hidden` emas —
+      `hidden` skroll konteyneri yaratib, sticky navbarni buzadi.
+    */
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Nozik scrollbar (WebKit) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-surface-sunken);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #c3cede;
+    border-radius: 999px;
+    border: 2px solid var(--color-surface-sunken);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #9fb0c6;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Komponent klasslari
+ * ------------------------------------------------------------------ */
+@layer components {
+  /* --- Tugmalar --- */
+  /*
+    Tailwind v4'da `@apply` faqat haqiqiy utility'lar bilan ishlaydi
+    (`@apply btn` xato beradi), shuning uchun umumiy asos selektorlar
+    ro'yxati orqali beriladi.
+  */
+  .btn,
+  .btn-primary,
+  .btn-accent,
+  .btn-secondary,
+  .btn-on-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold
+           whitespace-nowrap transition-all duration-300 select-none;
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  .btn-primary {
+    @apply text-white;
+    background-color: var(--color-primary);
+    box-shadow: var(--shadow-lifted);
+  }
+  .btn-primary:hover {
+    background-color: var(--color-primary-dark);
+    transform: translateY(-2px);
+  }
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-accent {
+    background-color: var(--color-accent);
+    color: var(--color-primary-950);
+    box-shadow: 0 12px 28px -12px rgb(255 212 0 / 0.7);
+  }
+  .btn-accent:hover {
+    background-color: var(--color-accent-light);
+    transform: translateY(-2px);
+  }
+  .btn-accent:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    @apply border bg-white;
+    color: var(--color-primary);
+    border-color: var(--color-primary-200);
+  }
+  .btn-secondary:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-50);
+    transform: translateY(-2px);
+  }
+  .btn-secondary:active {
+    transform: translateY(0);
+  }
+
+  /* Qorong'i fon ustidagi ikkilamchi tugma */
+  .btn-on-dark {
+    @apply border border-white/25 bg-white/5 text-white backdrop-blur-sm;
+  }
+  .btn-on-dark:hover {
+    @apply bg-white/15 border-white/50;
+    transform: translateY(-2px);
+  }
+  .btn-on-dark:active {
+    transform: translateY(0);
+  }
+
+  /* --- Xizmat qatori (navbar ustidagi ingichka chiziq) --- */
+  .topbar-link {
+    @apply inline-flex items-center gap-1.5 rounded transition-colors duration-200;
+  }
+  .topbar-link:hover,
+  .topbar-link:focus-visible {
+    color: #fff;
+  }
+
+  /* --- Desktop navigatsiya --- */
+  /* Navbar havolalari — oq fonda to'q rang, faol holat oltin chiziq bilan */
+  .nav-link {
+    @apply relative inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[0.9375rem]
+           font-bold text-primary transition-all duration-300;
+    /* ::before manfiy z-index bilan navbar fonining ostiga tushib ketmasligi uchun */
+    isolation: isolate;
+  }
+
+  /* Hover "tabletkasi" — matn ostidagi yumshoq fon */
+  .nav-link::before {
+    content: '';
+    @apply absolute inset-0 -z-10 rounded-xl bg-primary-50/0 transition-colors duration-300;
+  }
+
+  /* Faol bo'lim ostidagi oltin chiziq */
+  .nav-link::after {
+    content: '';
+    @apply absolute inset-x-3.5 bottom-1 h-0.5 origin-center scale-x-0 rounded-full
+           transition-transform duration-300;
+    background-image: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    transition-timing-function: var(--ease-out-soft);
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    @apply text-primary-dark;
+    transform: translateY(-1px);
+  }
+  .nav-link:hover::before,
+  .nav-link:focus-visible::before,
+  .nav-link-open::before {
+    @apply bg-primary-50;
+  }
+  .nav-link-open {
+    @apply text-primary-dark;
+  }
+  .nav-link-active {
+    @apply font-extrabold text-primary-800;
+  }
+  .nav-link-active::after {
+    @apply scale-x-100;
+  }
+
+  /*
+    Tugma bilan panel orasidagi bo'shliq shu o'ramning `padding-top` i ichida
+    turadi. Bo'shliq `margin` bilan berilganda kursor u yerdan o'tayotganda
+    `pointerleave` ishga tushib, menyu foydalanuvchi qo'lidan "qochib" ketardi.
+  */
+  .dropdown-anchor {
+    @apply absolute top-full z-50 pt-2.5;
+  }
+  .dropdown-anchor[data-open='false'] {
+    @apply pointer-events-none;
+  }
+
+  .dropdown-panel {
+    @apply max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-white/10
+           bg-primary-950/90 backdrop-blur-xl
+           invisible -translate-y-2 scale-[0.98] opacity-0 transition-all duration-300;
+    box-shadow: 0 12px 40px -12px rgb(0 0 0 / 0.5);
+    transition-timing-function: var(--ease-out-soft);
+    transform-origin: top;
+  }
+  .dropdown-anchor[data-open='true'] .dropdown-panel {
+    @apply visible translate-y-0 scale-100 opacity-100;
+  }
+
+  /* Oddiy ro'yxat ko'rinishidagi band */
+  .dropdown-item {
+    @apply flex items-start gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-300
+           transition-colors duration-200;
+  }
+  .dropdown-item:hover,
+  .dropdown-item:focus-visible {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  /* Joriy sahifaga mos band */
+  .dropdown-item-active {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  /* Keng (mega) panel bandi — nishon, nom, qamrov va bo'linmalar soni */
+  .mega-item {
+    @apply flex items-start gap-3 rounded-xl p-3 transition-colors duration-200;
+  }
+  .mega-item:hover,
+  .mega-item:focus-visible {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+  .mega-item-active {
+    background-color: rgba(255, 255, 255, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  }
+
+  .mega-badge {
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10
+           text-sm font-extrabold text-white transition-colors duration-200;
+  }
+  .mega-item:hover .mega-badge,
+  .mega-item:focus-visible .mega-badge,
+  .mega-item-active .mega-badge {
+    background-color: var(--color-accent);
+    color: var(--color-primary-950);
+  }
+
+  .dropdown-footer {
+    @apply flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3
+           transition-colors duration-200;
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+  .dropdown-footer:hover,
+  .dropdown-footer:focus-visible {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+
+  /* --- Mobil menyu --- */
+  .mobile-nav-link {
+    @apply flex items-center gap-2 rounded-xl px-3 py-3 text-[0.9375rem] font-semibold
+           text-white transition-colors duration-200;
+  }
+  .mobile-nav-link:hover,
+  .mobile-nav-link:focus-visible {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-accent);
+  }
+  .mobile-nav-link-active {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-accent);
+  }
+
+  .mobile-sub-link {
+    @apply block rounded-lg px-3 py-2 text-sm text-slate-300 transition-colors duration-200;
+  }
+  .mobile-sub-link:hover,
+  .mobile-sub-link:focus-visible {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-accent);
+  }
+  .mobile-sub-link-active {
+    @apply font-semibold;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--color-accent);
+  }
+
+  /*
+    Uch chiziqli tugma. Ikonkani almashtirish o'rniga chiziqlarning o'zi
+    "X" ga aylanadi — holat almashuvi ko'zga tabiiy ko'rinadi.
+  */
+  .burger {
+    @apply relative flex h-11 w-11 flex-col items-center justify-center gap-[5px]
+           rounded-xl transition-colors duration-200;
+  }
+  .burger:hover {
+    @apply bg-slate-100;
+  }
+  .burger-line {
+    @apply block h-[2px] w-6 rounded-full bg-slate-800 transition-all duration-300;
+    transition-timing-function: var(--ease-out-soft);
+  }
+  .burger[data-open='true'] .burger-line:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .burger[data-open='true'] .burger-line:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0.3);
+  }
+  .burger[data-open='true'] .burger-line:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* --- Kartalar --- */
+  .card {
+    @apply relative rounded-2xl border border-slate-100 bg-white transition-all duration-300;
+    box-shadow: var(--shadow-card);
+    transition-timing-function: var(--ease-out-soft);
+  }
+  .card-hover:hover {
+    @apply border-transparent -translate-y-1.5;
+    box-shadow: var(--shadow-lifted);
+  }
+
+  /* --- Yorliqlar --- */
+  .badge {
+    @apply inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold
+           tracking-wide uppercase;
+  }
+  .badge-light {
+    @apply border-primary-100 bg-primary-50 text-primary-700;
+  }
+  .badge-dark {
+    @apply border-white/20 bg-white/10 text-accent backdrop-blur-sm;
+  }
+
+  /* --- Forma maydonlari (BYOX sahifasidagi kiritish formalari) --- */
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  }
+
+  .field-input {
+    @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm
+           text-slate-900 transition-all duration-200 placeholder:text-slate-400;
+    transition-timing-function: var(--ease-out-soft);
+  }
+  .field-input:hover {
+    @apply border-slate-300;
+  }
+  .field-input:focus {
+    @apply border-primary outline-none ring-4 ring-primary/15;
+  }
+  /*
+    `:user-invalid` — foydalanuvchi maydonga tegib bo'lgach xato qolsa.
+    Oddiy `:invalid` forma ochilishi bilanoq barcha majburiy maydonlarni qizartirardi.
+  */
+  .field-input:user-invalid {
+    @apply border-red-400;
+  }
+  .field-input:user-invalid:focus {
+    @apply ring-red-500/15;
+  }
+
+  .field-hint {
+    @apply mt-1.5 text-xs text-slate-500;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs font-medium text-red-600;
+  }
+
+  .footer-link {
+    @apply inline-block text-sm text-slate-400 transition-all duration-200;
+  }
+  .footer-link:hover,
+  .footer-link:focus-visible {
+    @apply translate-x-1 text-white;
+  }
+
+  /* Klaviatura foydalanuvchilari uchun "kontentga o'tish" havolasi */
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-lg bg-white px-4 py-2
+           text-sm font-semibold text-primary shadow-lg;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Utilities & animatsiyalar
+ * ------------------------------------------------------------------ */
+@layer utilities {
+  .shadow-soft { box-shadow: var(--shadow-soft); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-lifted { box-shadow: var(--shadow-lifted); }
+
+  /* Nozik chiziqli fon naqshi */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(15 23 42 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 23 42 / 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .bg-rails {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.10) 0 2px,
+      transparent 2px 14px
+    );
+  }
+
+  /* Scroll bilan ochiladigan animatsiya — .is-visible hook orqali qo'shiladi */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s var(--ease-out-soft), transform 0.7s var(--ease-out-soft);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /*
+    Navbardagi fasliy zarracha (barg / qor / gul / quyosh parchasi).
+    Tashqi element — vertikal tushish, ichkarisi — yon tebranish va aylanish.
+  */
+  .season-particle {
+    top: -32px;
+    opacity: 0;
+    animation-name: seasonFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+  }
+
+  .season-particle-sway {
+    display: block;
+    animation-name: seasonSway;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+    will-change: transform;
+  }
+
+  .animate-fade-in-up { animation: fadeInUp 0.8s var(--ease-out-soft) both; }
+  .animate-fade-in { animation: fadeIn 0.6s ease-out both; }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/*
+  Navbar balandligi ~80px — 136px masofa zarrachani pastdan chiqarib yuboradi.
+  Ko'rinish va yo'qolish uzun oraliqda beriladi, shuning uchun zarracha
+  keskin paydo bo'lmaydi va sekin so'nadi.
+*/
+@keyframes seasonFall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: var(--p-opacity, 0.8);
+  }
+  68% {
+    opacity: var(--p-opacity, 0.8);
+  }
+  100% {
+    transform: translate3d(0, 148px, 0);
+    opacity: 0;
+  }
+}
+
+/* Yon tomonga tebranish + aylanish — tushish tekis chiziq bo'lib qolmasligi uchun */
+@keyframes seasonSway {
+  from {
+    transform: translateX(calc(var(--p-sway, 12px) * -1)) rotate(calc(var(--p-spin, 45deg) * -1));
+  }
+  to {
+    transform: translateX(var(--p-sway, 12px)) rotate(var(--p-spin, 45deg));
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ------------------------------------------------------------------ *
+ * Harakatni kamaytirish afzalligi
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
