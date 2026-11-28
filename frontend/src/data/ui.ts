@@ -160,6 +160,8 @@ export const ui = {
     countPieces: { uz: '{n} ta', ru: '{n}', en: '{n}' },
     active: { uz: 'Faoliyatda', ru: 'Действует', en: 'Active' },
     conserved: { uz: 'Konservatsiyada', ru: 'На консервации', en: 'Conserved' },
+    sectionOpen: { uz: "Ma'lumotlarni ko'rish", ru: 'Посмотреть данные', en: 'View data' },
+    sectionClose: { uz: 'Yopish', ru: 'Закрыть', en: 'Close' },
     otherBranches: { uz: "Boshqa bo'limlar", ru: 'Другие отделы', en: 'Other divisions' },
     backendDown: {
       uz: "Backend bilan aloqa yo'q — backend/start.cmd ishga tushirilganini tekshiring",

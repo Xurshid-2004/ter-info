@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Building2,
   CheckCircle2,
+  ChevronDown,
   Lock,
   LogIn,
   MapPin,
@@ -138,25 +139,59 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
                 aria-expanded={active}
                 aria-controls={formId}
                 className={cn(
-                  'card card-hover flex h-full w-full cursor-pointer flex-col items-center gap-3 px-4 py-6 text-center',
+                  'group card card-hover relative flex h-full w-full cursor-pointer flex-col overflow-hidden p-4 text-left sm:p-5',
                   active && 'border-primary ring-4 ring-primary/15',
                 )}
               >
+                {/* Hover'da ochiladigan nuqtali naqsh (pastki-o'ng burchak) */}
+                <span className="card-dots pointer-events-none absolute inset-0" aria-hidden="true" />
+
+                <div className="relative flex items-start justify-between gap-2">
+                  <span
+                    className={cn(
+                      'flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 sm:h-12 sm:w-12',
+                      active
+                        ? 'bg-primary text-white shadow-lifted'
+                        : 'bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white',
+                    )}
+                  >
+                    <section.icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
+                  </span>
+                  <span
+                    className={cn(
+                      'flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300',
+                      active
+                        ? 'rotate-180 border-primary bg-primary text-white'
+                        : 'border-slate-200 text-slate-400 group-hover:border-primary/40 group-hover:text-primary',
+                    )}
+                  >
+                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+
                 <span
                   className={cn(
-                    'flex h-12 w-12 items-center justify-center rounded-xl transition-colors duration-300',
-                    active ? 'bg-primary text-white' : 'bg-primary-50 text-primary',
-                  )}
-                >
-                  <section.icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span
-                  className={cn(
-                    'text-sm font-bold leading-snug sm:text-base',
+                    'relative mt-4 text-sm font-bold leading-snug sm:text-base',
                     active ? 'text-primary' : 'text-slate-800',
                   )}
                 >
                   {section.label}
+                </span>
+                <span className="relative mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  {section.description}
+                </span>
+
+                <span
+                  className={cn(
+                    'relative mt-auto flex items-center gap-1.5 pt-4 text-xs font-semibold transition-colors duration-300',
+                    active ? 'text-primary' : 'text-slate-400 group-hover:text-primary',
+                  )}
+                >
+                  {active ? t(ui.branch.sectionClose) : t(ui.branch.sectionOpen)}
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </span>
               </button>
             </li>
@@ -216,7 +251,9 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
           <h3 id="branch-units-title" className="text-lg font-bold text-slate-900">
             {t(ui.branch.unitsTitle)}
           </h3>
-          <span className="text-sm text-slate-500">{fmt(t(ui.branch.countPieces), { n: stats.unitCount })}</span>
+          <span className="inline-flex items-center rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary tabular-nums">
+            {fmt(t(ui.branch.countPieces), { n: stats.unitCount })}
+          </span>
         </div>
 
         <ol className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -226,7 +263,7 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
               <li
                 key={unit.id}
                 className={cn(
-                  'reveal flex items-center gap-3 rounded-xl border bg-white px-4 py-3 transition-all duration-300',
+                  'reveal group flex items-center gap-3 rounded-xl border bg-white px-3.5 py-3 transition-all duration-300',
                   conserved
                     ? 'border-dashed border-slate-200 bg-slate-50'
                     : 'border-slate-200 shadow-card hover:-translate-y-0.5 hover:border-primary-200 hover:shadow-lifted',
@@ -235,30 +272,37 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
               >
                 <span
                   className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold',
-                    conserved ? 'bg-slate-200 text-slate-400' : 'bg-primary-50 text-primary',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold transition-colors duration-300',
+                    conserved
+                      ? 'bg-slate-200 text-slate-400'
+                      : 'bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white',
                   )}
                   aria-hidden="true"
                 >
                   {index + 1}
                 </span>
-                <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 truncate text-sm font-semibold',
+                    conserved ? 'text-slate-400' : 'text-slate-800',
+                  )}
+                >
+                  {unit.name}
+                </span>
+                <span
+                  className={cn(
+                    'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold',
+                    conserved ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700',
+                  )}
+                >
                   <span
                     className={cn(
-                      'block truncate text-sm font-semibold',
-                      conserved ? 'text-slate-400' : 'text-slate-800',
+                      'h-2 w-2 rounded-full',
+                      conserved ? 'bg-slate-400' : 'bg-emerald-500',
                     )}
-                  >
-                    {unit.name}
-                  </span>
-                  <span
-                    className={cn(
-                      'mt-0.5 block text-xs',
-                      conserved ? 'text-slate-400' : 'text-emerald-600',
-                    )}
-                  >
-                    {conserved ? t(ui.branch.conserved) : t(ui.branch.active)}
-                  </span>
+                    aria-hidden="true"
+                  />
+                  {conserved ? t(ui.branch.conserved) : t(ui.branch.active)}
                 </span>
               </li>
             );
