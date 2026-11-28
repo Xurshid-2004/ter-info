@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronRight, Home, Printer } from 'lucide-react';
+import { Building2, ChevronRight, Home, LayoutGrid, Printer, type LucideIcon } from 'lucide-react';
 import Container from '../components/ui/Container';
 import OrgChart from '../components/org/OrgChart';
 import BranchDetail from '../components/org/BranchDetail';
@@ -118,7 +118,8 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
 
       {/* Bo'limlar bo'yicha tez o'tish */}
       {/* Navbar skroll holatida 4.5rem balandlikda — chiplar aynan uning ostiga yopishadi */}
-      <div className="sticky top-[4.5rem] z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+      {/* Katta ekranda (xl+) bu chiplar o'rniga chapdagi yon panel ishlatiladi */}
+      <div className="sticky top-[4.5rem] z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md xl:hidden">
         <Container size="wide">
           <nav className="flex gap-2 overflow-x-auto py-3" aria-label={t(ui.orgPage.filterAria)}>
             <FilterChip href={`#${ROUTES.org}`} active={!activeId} count={orgStats.unitCount}>
@@ -141,6 +142,68 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
       {/* Bo'lim tanlangan bo'lsa — faqat o'sha bo'lim ma'lumoti, aks holda to'liq sxema */}
       <section className="bg-grid bg-surface-muted py-14 md:py-20">
         <Container size="wide">
+          <div className="xl:grid xl:grid-cols-[17rem_minmax(0,1fr)] xl:items-start xl:gap-8">
+          {/* Yon panel — faqat xl+ ekranlarda */}
+          <aside className="sticky top-24 hidden xl:block">
+            <nav
+              aria-label={t(ui.orgPage.filterAria)}
+              className="overflow-hidden rounded-3xl border border-white/60 bg-white/70 p-2 shadow-[0_20px_50px_-20px_rgba(15,23,42,0.25)] ring-1 ring-slate-900/5 backdrop-blur-xl"
+            >
+              {/* Umumiy ko'rsatkich bloki */}
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-sky-600 p-4 text-white">
+                <span aria-hidden="true" className="absolute -top-10 -right-8 h-28 w-28 rounded-full bg-white/10" />
+                <span aria-hidden="true" className="absolute -bottom-12 -left-6 h-24 w-24 rounded-full bg-white/[0.07]" />
+                <p className="relative text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-sky-100/90">
+                  {t(ui.orgPage.orgStructure)}
+                </p>
+                <p className="relative mt-1 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold tabular-nums">{orgStats.unitCount}</span>
+                  <span className="text-xs text-white/75">{t(ui.branch.statUnit)}</span>
+                </p>
+                <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full bg-emerald-300"
+                    style={{ width: `${(orgStats.activeUnitCount / Math.max(orgStats.unitCount, 1)) * 100}%` }}
+                  />
+                </div>
+                <p className="relative mt-1.5 text-[0.7rem] text-white/80">
+                  {t(ui.branch.statActive)}: {orgStats.activeUnitCount} / {orgStats.unitCount}
+                </p>
+              </div>
+
+              <p className="px-3 pt-4 pb-2 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-slate-400">
+                {t(ui.about.statRegional)}
+              </p>
+              <ul className="space-y-1">
+                <li>
+                  <SidebarLink
+                    href={`#${ROUTES.org}`}
+                    active={!activeId}
+                    count={orgStats.unitCount}
+                    activeCount={orgStats.activeUnitCount}
+                    icon={LayoutGrid}
+                    title={t(ui.common.all)}
+                    subtitle={t(ui.orgPage.orgStructure)}
+                  />
+                </li>
+                {orgBranches.map((item) => (
+                  <li key={item.id}>
+                    <SidebarLink
+                      href={`#${ROUTES.orgBranch(item.id)}`}
+                      active={activeId === item.id}
+                      count={item.units.length}
+                      activeCount={item.units.filter((u) => u.status !== 'conservation').length}
+                      icon={Building2}
+                      title={item.name}
+                      subtitle={t(item.region)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+
+          <div className="min-w-0">
           {branch ? (
             <BranchDetail branch={branch} />
           ) : (
@@ -162,11 +225,78 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
               </div>
             </>
           )}
+          </div>
+          </div>
         </Container>
       </section>
     </>
   );
 };
+
+interface SidebarLinkProps {
+  href: string;
+  active: boolean;
+  count: number;
+  activeCount: number;
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
+}
+
+const SidebarLink = ({ href, active, count, activeCount, icon: Icon, title, subtitle }: SidebarLinkProps) => (
+  <a
+    href={href}
+    aria-current={active ? 'page' : undefined}
+    className={cn(
+      'group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-all duration-300',
+      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+      active
+        ? 'bg-gradient-to-r from-primary-50 to-sky-50 text-primary ring-1 ring-primary/15'
+        : 'text-slate-700 hover:translate-x-0.5 hover:bg-slate-50',
+    )}
+  >
+    {/* Tanlangan bo'lim indikatori */}
+    <span
+      aria-hidden="true"
+      className={cn(
+        'absolute top-1/2 -left-2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-gradient-to-b from-primary to-sky-400 transition-all duration-300',
+        active ? 'opacity-100' : 'scale-y-0 opacity-0',
+      )}
+    />
+    <span
+      aria-hidden="true"
+      className={cn(
+        'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-all duration-300',
+        active
+          ? 'bg-gradient-to-br from-primary to-sky-500 text-white shadow-lg shadow-primary/30'
+          : 'bg-slate-100 text-slate-500 group-hover:bg-white group-hover:text-primary group-hover:shadow-sm',
+      )}
+    >
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className="flex items-center justify-between gap-2">
+        <span className={cn('truncate text-sm font-semibold', !active && 'group-hover:text-primary')}>{title}</span>
+        <span
+          className={cn(
+            'shrink-0 rounded-full px-2 py-0.5 text-[0.7rem] font-bold tabular-nums',
+            active ? 'bg-primary text-white' : 'bg-slate-100 text-slate-500',
+          )}
+        >
+          {count}
+        </span>
+      </span>
+      <span className="mt-0.5 block truncate text-xs text-slate-400">{subtitle}</span>
+      {/* Faollik ulushi */}
+      <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+        <span
+          className="block h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-500"
+          style={{ width: `${(activeCount / Math.max(count, 1)) * 100}%` }}
+        />
+      </span>
+    </span>
+  </a>
+);
 
 interface FilterChipProps {
   href: string;

@@ -22,6 +22,45 @@ import { ui } from '../../data/ui';
 import { fmt, useLanguage, useT } from '../../lib/i18n';
 import { cn } from '../../lib/cn';
 
+/*
+ * Har bir yo'nalishning o'z rangi — kartalarni bir qarashda ajratish uchun.
+ * Tailwind klasslari to'liq yozilgan (dinamik yig'ilsa build ularni topmaydi).
+ */
+const SECTION_TONES: Record<string, { card: string; bar: string; icon: string; chevron: string; link: string; ring: string }> = {
+  rahbariyat: {
+    card: 'from-sky-50 to-white border-sky-100 hover:border-sky-300',
+    bar: 'from-sky-500 to-blue-600',
+    icon: 'from-sky-500 to-blue-600 shadow-sky-500/30',
+    chevron: 'border-sky-200 text-sky-600',
+    link: 'text-sky-700',
+    ring: 'border-sky-400 ring-sky-400/25',
+  },
+  avtotransport: {
+    card: 'from-emerald-50 to-white border-emerald-100 hover:border-emerald-300',
+    bar: 'from-emerald-500 to-teal-600',
+    icon: 'from-emerald-500 to-teal-600 shadow-emerald-500/30',
+    chevron: 'border-emerald-200 text-emerald-600',
+    link: 'text-emerald-700',
+    ring: 'border-emerald-400 ring-emerald-400/25',
+  },
+  'maxsus-texnika': {
+    card: 'from-amber-50 to-white border-amber-100 hover:border-amber-300',
+    bar: 'from-amber-400 to-orange-500',
+    icon: 'from-amber-400 to-orange-500 shadow-orange-500/30',
+    chevron: 'border-amber-200 text-amber-600',
+    link: 'text-amber-700',
+    ring: 'border-amber-400 ring-amber-400/25',
+  },
+  'yoqilgi-rezervuar': {
+    card: 'from-violet-50 to-white border-violet-100 hover:border-violet-300',
+    bar: 'from-violet-500 to-purple-600',
+    icon: 'from-violet-500 to-purple-600 shadow-violet-500/30',
+    chevron: 'border-violet-200 text-violet-600',
+    link: 'text-violet-700',
+    ring: 'border-violet-400 ring-violet-400/25',
+  },
+};
+
 interface BranchDetailProps {
   branch: OrgBranch;
 }
@@ -126,6 +165,7 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label={t(ui.branch.directions)}>
         {sections.map((section, index) => {
           const active = section.id === activeSectionId;
+          const tone = SECTION_TONES[section.id] ?? SECTION_TONES.rahbariyat;
           return (
             <li
               key={section.id}
@@ -139,52 +179,48 @@ const BranchDetail = ({ branch }: BranchDetailProps) => {
                 aria-expanded={active}
                 aria-controls={formId}
                 className={cn(
-                  'group card card-hover relative flex h-full w-full cursor-pointer flex-col overflow-hidden p-4 text-left sm:p-5',
-                  active && 'border-primary ring-4 ring-primary/15',
+                  'group card card-hover relative flex h-full w-full cursor-pointer flex-col overflow-hidden bg-gradient-to-br p-4 text-left sm:p-5',
+                  tone.card,
+                  active && cn('ring-4', tone.ring),
                 )}
               >
+                {/* Rangli yuqori chiziq */}
+                <span className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', tone.bar)} aria-hidden="true" />
+
                 {/* Hover'da ochiladigan nuqtali naqsh (pastki-o'ng burchak) */}
                 <span className="card-dots pointer-events-none absolute inset-0" aria-hidden="true" />
 
                 <div className="relative flex items-start justify-between gap-2">
                   <span
                     className={cn(
-                      'flex h-11 w-11 items-center justify-center rounded-xl transition-all duration-300 sm:h-12 sm:w-12',
-                      active
-                        ? 'bg-primary text-white shadow-lifted'
-                        : 'bg-primary-50 text-primary group-hover:bg-primary group-hover:text-white',
+                      'flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-lg transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12',
+                      tone.icon,
                     )}
                   >
                     <section.icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
                   </span>
                   <span
                     className={cn(
-                      'flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-300',
-                      active
-                        ? 'rotate-180 border-primary bg-primary text-white'
-                        : 'border-slate-200 text-slate-400 group-hover:border-primary/40 group-hover:text-primary',
+                      'flex h-7 w-7 items-center justify-center rounded-full border bg-white/70 transition-all duration-300',
+                      tone.chevron,
+                      active && 'rotate-180',
                     )}
                   >
                     <ChevronDown className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </div>
 
-                <span
-                  className={cn(
-                    'relative mt-4 text-sm font-bold leading-snug sm:text-base',
-                    active ? 'text-primary' : 'text-slate-800',
-                  )}
-                >
+                <span className="relative mt-4 text-sm font-bold leading-snug text-slate-900 sm:text-base">
                   {section.label}
                 </span>
-                <span className="relative mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                <span className="relative mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
                   {section.description}
                 </span>
 
                 <span
                   className={cn(
-                    'relative mt-auto flex items-center gap-1.5 pt-4 text-xs font-semibold transition-colors duration-300',
-                    active ? 'text-primary' : 'text-slate-400 group-hover:text-primary',
+                    'relative mt-auto flex items-center gap-1.5 pt-4 text-xs font-semibold',
+                    tone.link,
                   )}
                 >
                   {active ? t(ui.branch.sectionClose) : t(ui.branch.sectionOpen)}
