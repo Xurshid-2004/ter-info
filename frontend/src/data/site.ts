@@ -13,7 +13,7 @@ export interface SocialLink {
 export const site = {
   name: {
     uz: "O'zbekiston Temir Yo'llari",
-    ru: 'Ўзбекистон темир йўллари',
+    ru: 'Узбекские железные дороги',
     en: 'Uzbekistan Railways',
   } as L,
   orgType: {

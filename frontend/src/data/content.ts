@@ -102,7 +102,7 @@ const DIVISIONS: DivisionSource[] = [
     title: { uz: 'Korxonalar', ru: 'Предприятия', en: 'Enterprises' },
     description: {
       uz: "O'zbekiston Temir Yo'llari tizimiga kiruvchi korxonalar, ularning faoliyat yo'nalishi va hududiy qamrovi.",
-      ru: 'Предприятия системы «Ўзбекистон темир йўллари», их направления деятельности и территориальный охват.',
+      ru: 'Предприятия системы «Узбекские железные дороги», их направления деятельности и территориальный охват.',
       en: 'Enterprises of the Uzbekistan Railways system, their areas of activity and territorial coverage.',
     },
   },
