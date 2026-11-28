@@ -144,6 +144,9 @@ export const ui = {
       en: 'Dashed cell — facility under conservation',
     },
     department: { uz: 'Boshqarma', ru: 'Управление', en: 'Department' },
+    viewBranch: { uz: 'Batafsil', ru: 'Подробнее', en: 'Details' },
+    unitsShort: { uz: '{n} ta birlik', ru: 'Единиц: {n}', en: '{n} units' },
+    legendActive: { uz: 'Faoliyatdagi obyekt', ru: 'Действующий объект', en: 'Active facility' },
   },
 
   branch: {

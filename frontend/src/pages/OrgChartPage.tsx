@@ -93,6 +93,26 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
               {t(ui.common.print)}
             </button>
           </div>
+
+          {/* Umumiy ko'rsatkichlar — faqat to'liq sxemada (bo'lim sahifasida o'zining ko'rsatkichlari bor) */}
+          {!branch && (
+            <dl className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[
+                { label: t(ui.about.statRegional), value: orgStats.branchCount },
+                { label: t(ui.branch.statUnit), value: orgStats.unitCount },
+                { label: t(ui.branch.statActive), value: orgStats.activeUnitCount },
+                { label: t(ui.branch.statCoverage), value: orgStats.regionCount },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 backdrop-blur-sm"
+                >
+                  <dt className="text-xs font-medium text-slate-400">{stat.label}</dt>
+                  <dd className="mt-1 text-2xl font-extrabold tabular-nums text-white md:text-3xl">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </Container>
       </section>
 
@@ -101,7 +121,7 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
       <div className="sticky top-[4.5rem] z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
         <Container size="wide">
           <nav className="flex gap-2 overflow-x-auto py-3" aria-label={t(ui.orgPage.filterAria)}>
-            <FilterChip href={`#${ROUTES.org}`} active={!activeId}>
+            <FilterChip href={`#${ROUTES.org}`} active={!activeId} count={orgStats.unitCount}>
               {t(ui.common.all)}
             </FilterChip>
             {orgBranches.map((item) => (
@@ -109,6 +129,7 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
                 key={item.id}
                 href={`#${ROUTES.orgBranch(item.id)}`}
                 active={activeId === item.id}
+                count={item.units.length}
               >
                 {item.name}
               </FilterChip>
@@ -126,13 +147,19 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
             <>
               <OrgChart />
 
-              <p className="mt-12 flex items-center justify-center gap-2 text-xs text-slate-500">
-                <span
-                  className="inline-block h-3 w-6 rounded border border-dashed border-slate-300 bg-slate-50"
-                  aria-hidden="true"
-                />
-                {t(ui.orgPage.legend)}
-              </p>
+              <div className="mx-auto mt-14 flex w-fit flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-full border border-slate-200 bg-white/80 px-5 py-2.5 text-xs text-slate-500 shadow-card backdrop-blur">
+                <span className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15" aria-hidden="true" />
+                  {t(ui.orgPage.legendActive)}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span
+                    className="inline-block h-3 w-6 rounded border border-dashed border-slate-300 bg-slate-50"
+                    aria-hidden="true"
+                  />
+                  {t(ui.orgPage.legend)}
+                </span>
+              </div>
             </>
           )}
         </Container>
@@ -144,21 +171,31 @@ const OrgChartPage = ({ branchId }: OrgChartPageProps) => {
 interface FilterChipProps {
   href: string;
   active: boolean;
+  count: number;
   children: ReactNode;
 }
 
-const FilterChip = ({ href, active, children }: FilterChipProps) => (
+const FilterChip = ({ href, active, count, children }: FilterChipProps) => (
   <a
     href={href}
     aria-current={active ? 'page' : undefined}
     className={cn(
-      'shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors duration-200',
+      'inline-flex shrink-0 items-center gap-2 rounded-full border py-1.5 pr-1.5 pl-4 text-sm font-semibold transition-all duration-200',
+      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
       active
-        ? 'bg-primary text-white'
-        : 'bg-slate-100 text-slate-600 hover:bg-primary-50 hover:text-primary',
+        ? 'border-primary bg-primary text-white shadow-md shadow-primary/25'
+        : 'border-slate-200 bg-white text-slate-600 hover:border-primary/40 hover:bg-primary-50 hover:text-primary',
     )}
   >
     {children}
+    <span
+      className={cn(
+        'min-w-[1.5rem] rounded-full px-1.5 py-0.5 text-center text-xs tabular-nums',
+        active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500',
+      )}
+    >
+      {count}
+    </span>
   </a>
 );
 
