@@ -221,6 +221,22 @@ export const ui = {
       ru: 'Неверный логин или пароль.',
       en: 'Incorrect username or password.',
     },
+    subtitle: {
+      uz: "Admin hisobingiz bilan kiring",
+      ru: 'Войдите с учётной записью администратора',
+      en: 'Sign in with your administrator account',
+    },
+    capsLock: { uz: 'Caps Lock yoqilgan', ru: 'Включён Caps Lock', en: 'Caps Lock is on' },
+    usernameHint: {
+      uz: '«@» belgisisiz yozing',
+      ru: 'Без символа «@»',
+      en: 'Without the “@” sign',
+    },
+    forgot: {
+      uz: "Parolni unutdingizmi? Bosh admin bilan bog'laning.",
+      ru: 'Забыли пароль? Обратитесь к главному администратору.',
+      en: 'Forgot your password? Contact the chief administrator.',
+    },
     tooMany: {
       uz: "Juda ko'p urinish. Bir daqiqadan so'ng qayta urinib ko'ring.",
       ru: 'Слишком много попыток. Повторите через минуту.',
